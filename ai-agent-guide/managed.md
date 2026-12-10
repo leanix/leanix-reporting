@@ -25,6 +25,27 @@ You are working in an embedded environment. You create, edit, and compile the re
 
 **Troubleshooting:** A blocked call resolves with `success: false` and the message `"Operation not permitted in read-only mode"`, and the host shows a warning toastr. If the user reports this, it is the read-only guard working as intended — not a bug to fix. Correct the approach instead of retrying the write.
 
+## Managed Report Content Security Policy
+
+**The browser enforces a Content Security Policy (CSP) on managed reports. It blocks direct network requests and resources from other origins.** Data still comes through the reporting host, so facets, `lx.executeGraphQL()` and `lx.executeParentOriginXHR("GET", ...)` work normally.
+
+**Blocked:**
+
+- Direct requests such as `fetch`, XMLHttpRequest, WebSocket and `navigator.sendBeacon`, even to the report's own origin (`connect-src 'none'`).
+- Scripts, styles, images and fonts from other origins, for example CDNs, `import("https://...")` or `<img src="https://...">`. The one exception is the SAP '72' font, which UI5 loads from its CDN.
+- Inline scripts and inline event handlers such as `onclick="..."`.
+- Frames, workers, `<object>`/`<embed>`, form submissions, `<base>` and popups (`window.open`, `target="_blank"`).
+
+**Allowed:**
+
+- The bundled report code and its styles, including styles injected at runtime.
+- Images from the report itself and `data:` or `blob:` URLs, for example generated chart images.
+- File downloads.
+
+**How to behave:** Build everything from the fixed dependencies (see *Dependencies (fixed, pre-installed)*). Do not load anything from an external URL, and do not use `lx.executeParentOriginXHR()` or page navigation to work around a blocked resource. Open links with `lx.openLink()` (see *Linking and Navigation*). If the user asks for something that needs an external resource, tell them plainly that it is not available in this environment, and offer an alternative where one exists.
+
+**Troubleshooting:** A blocked resource shows a "Refused to ..." message in the browser console that names the violated directive. It is the policy working as intended, not a bug to fix. If a font is blocked, the report still renders with the fallback fonts.
+
 ## Managed Authoring Workflow
 
 You have platform tools to edit the report's files, build it, and look up the type definitions of its dependencies. Their descriptions explain how to use them. Use only the tools exposed in the current environment; capabilities mentioned elsewhere in this guide may not be connected here. The report guide is already in your instructions: do not try to activate a `custom-reports` skill.
@@ -69,4 +90,4 @@ If a requested visualization cannot be built with the available libraries, say s
 After completing file edits, build the report. If the build fails, fix the reported errors and build again. Keep verification terminal-free, using the tools exposed by the platform.
 
 - Continue through the requested work and verification while the available run budget permits. Stop for a genuine missing user decision or an actionable blocker, rather than ending with a promise to perform another tool call later.
-- A successful build confirms lint/type checks and bundling. It does not confirm reporting-host initialization, visual layout, or correct business results. Use a preview/browser tool only when one is available, and distinguish checks you performed from checks still needed.
+- A successful build confirms lint/type checks and bundling. It does not confirm reporting-host initialization, resource loading under the Content Security Policy, visual layout, or correct business results. Use a preview/browser tool only when one is available, and distinguish checks you performed from checks still needed.
