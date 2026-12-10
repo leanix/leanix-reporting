@@ -356,7 +356,7 @@ console.log(result.createTag.id);
 
 ### Pattern 3: REST via `executeParentOriginXHR` (Controlled Gateway)
 
-`lx.executeParentOriginXHR()` lets a report call LeanIX first-party REST services from inside the report iframe, bypassing the iframe's same-origin restriction. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), or Metrics.
+`lx.executeParentOriginXHR()` lets a report call LeanIX first-party REST services through the reporting host. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), or Metrics.
 
 **Use this ONLY when the task cannot be done with the reporting lib itself.** Facets (Pattern 1) and `lx.executeGraphQL()` (Pattern 2) are always preferred. Do NOT use `executeParentOriginXHR` for anything the reporting lib already covers: for example, never use it to fetch fact sheets, relations, or tags. Fetch those with facets or GraphQL.
 
@@ -365,7 +365,7 @@ console.log(result.createTag.id);
 **Usage notes:**
 
 - Pass a **relative** path (e.g. `/services/documents/v2/...`); it resolves against the current workspace host. Do not pass absolute URLs.
-- `GET` is permitted for any endpoint. `POST` and `PUT` are permitted only for a restricted subset of paths; unsupported paths return an error response.
+- `GET` is available for first-party service endpoints. `POST` and `PUT` are permitted only for a restricted subset of paths; unsupported paths return an error response. Managed reports are read-only, so their guide disallows these write calls.
 - **Paginate REST calls** — services use different pagination schemes (e.g. documents uses `limit`/`cursor`, todos uses `first`/`after`). Check the service's OpenAPI spec for its specific parameters and response shape. Never assume a single response contains all data — always loop until the response indicates no further pages.
 - **Avoid per-item requests** — do not call the API once per fact sheet (or per item in a list). Batch lookups or collect all IDs first and fetch in bulk. A single missing facet filter can return thousands of fact sheets and trigger thousands of individual requests, which will break the report.
 - The return type is typed as `Promise<any>`. In practice the resolved value varies: the TypeScript docs describe a `string | Blob`, but at runtime the value may be an object `{ body: string, headers, status, statusText }`. Always use a defensive helper to extract the body regardless of which shape is returned:
@@ -414,7 +414,7 @@ When the user does **not explicitly specify styling**, apply these defaults:
    ```css
    font-family: "72", "Helvetica Neue", Helvetica, Arial, sans-serif;
    ```
-   The '72' font is automatically available in the LeanIX platform environment.
+   Actual '72' availability depends on the runtime and environment; retain the fallback fonts. For managed reports, see the [Managed Runtime Contract](managed.md#managed-runtime-contract).
 
 ---
 
@@ -626,7 +626,7 @@ Custom reports run inside the LeanIX platform with access to workspace data and 
 
 - Do **not** fetch data from third-party APIs, CDNs, or arbitrary endpoints
 - Do **not** load scripts, styles, or assets from external URLs (e.g., `<script src="https://...">`, `fetch("https://...")`)
-- **All data must come from** `lx.executeGraphQL()` or the facets API; all assets must be bundled locally or come from `@leanix/reporting` / UI5
+- **All data must come from** `lx.executeGraphQL()` or the facets API; all assets, including those used by `@leanix/reporting` / UI5, must be bundled locally rather than fetched from a CDN. An allowed dependency does not exempt its implicit network requests.
 
 **Exception for LeanIX first-party services:** `lx.executeParentOriginXHR()` is allowed for calling LeanIX REST services on relative `/services/...` paths, because the request goes through the platform host rather than a third party. This is a controlled gateway for data the reporting lib does not expose (see "Pattern 3: REST via `executeParentOriginXHR`"). It does not relax the rule against third-party or external URLs.
 
