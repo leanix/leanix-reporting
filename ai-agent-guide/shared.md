@@ -1,7 +1,3 @@
-# LeanIX Custom Reports — AI Agent Development Guide
-
----
-
 ## LeanIX Reporting Package
 
 The `@leanix/reporting` npm package is the runtime framework that lets reports interact with the LeanIX workspace.
@@ -17,7 +13,7 @@ import { lx } from "@leanix/reporting";
 - `lx` is an instance of `lxr.LxCustomReportLib` that provides the runtime API
 
 Initialization happens with `await lx.init()`. Configuration is done using `lx.ready(config)`.
-Look up exact signatures in the TypeScript definitions (see below).
+Look up exact signatures in the TypeScript definitions (see *TypeScript Definitions*).
 
 In `lxr` there are also some utility functions (`lxr.cloneDeep`, `lxr.difference`, etc.).
 When using them, the import needs to be changed to: `import { lx, lxr } from '@leanix/reporting'`
@@ -309,7 +305,7 @@ console.log(result.allFactSheets.edges[0].node.businessCriticality);
 console.log(result.allFactSheets.edges[0].node.lifecycle?.asString);
 ```
 
-Whether reports may write data (mutations) depends on the environment; see your environment guide.
+Whether reports may write data (mutations) depends on the environment; the environment-specific instructions state whether it is allowed.
 
 ### Pattern 3: REST via `executeParentOriginXHR` (Controlled Gateway)
 
@@ -611,7 +607,7 @@ Custom reports run inside the LeanIX platform with access to workspace data and 
 
 ## Quality Checklist
 
-These quality criteria apply regardless of how the report is built or shipped. Your environment guide adds solution-specific checks (rendering verification, linting, upload).
+These quality criteria apply regardless of how the report is built or shipped. The environment-specific instructions add further checks.
 
 - **Schema verified** - Used the discovery tools to verify all fact sheet types and field names
 - **Empty states handled** - Code handles null/undefined/empty data gracefully

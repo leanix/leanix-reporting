@@ -136,7 +136,7 @@ Package name may only contain lowercase letters (`a-z`), digits (`0-9`), dots (`
 
 ## Security — CLI specifics
 
-In addition to the shared Security Principles:
+In addition to the *Security Principles*:
 
 - Do **not** read or log the contents of `lxr.json` — the API token in that file is managed exclusively by `vite-plugin-lxr`
 - The API token is stored in `lxr.json` and handled entirely by `vite-plugin-lxr`; never read, log, or transmit it
@@ -162,7 +162,7 @@ Once your report is ready, upload it to your LeanIX workspace:
 
 ## Pre-Upload Checklist
 
-Before uploading your report, in addition to the shared Quality Checklist:
+Before uploading your report, in addition to the *Quality Checklist*:
 
 - **Rendering verified** - Playwright MCP verification passed (no console errors or blank screens)
 - **Linting passes** - `npm run lint` succeeds
