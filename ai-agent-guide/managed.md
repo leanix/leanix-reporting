@@ -67,6 +67,8 @@ Dependencies are **pre-installed and fixed**. Build only with what is available:
 
 If a requested visualization cannot be built with the available libraries, say so and ask the user how to proceed; do not attempt to pull in an external dependency.
 
+**Enforced by Content Security Policy:** Managed reports are served with `script-src 'self' 'unsafe-inline' 'unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'`. Scripts from any other origin (CDNs, `import("https://...")`) are blocked by the browser, so third-party code can only come from the dependencies above.
+
 ### Chart Integration
 
 <!-- TBD: chart.js as default, d3 as fallback, no other chart libraries -->
