@@ -93,8 +93,8 @@ Package name may only contain lowercase letters (`a-z`), digits (`0-9`), dots (`
 
 In addition to the shared Security Principles:
 
-- Do **not** read or log the contents of `lxr.json` — the API token in that file is managed exclusively by `vite-plugin-lxr`
 - The API token is stored in `lxr.json` and handled entirely by `vite-plugin-lxr`; never read, log, or transmit it
+- The dev server (`npm run dev`) sends the Content Security Policy `script-src 'self' 'unsafe-inline' 'unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'`. Scripts from other origins (CDNs, `import("https://...")`) are blocked. Install third-party code with npm (see *Installing Dependencies*). Uploaded reports will be served with the same policy in the future, so do not rely on CDN scripts even if they work after upload today.
 
 ---
 
