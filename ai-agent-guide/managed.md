@@ -34,6 +34,12 @@ Managed report `dist` responses, including pinned previews, are served with a re
 
 For data, use SDK facets, read-only `lx.executeGraphQL()` queries, or permitted `lx.executeParentOriginXHR("GET", ...)` calls to intended first-party relative `/services/...` paths. These run through the reporting host rather than direct iframe connections. The iframe CSP alone does not fully constrain the parent bridge or self-navigation; do not use parent requests or navigation to work around blocked resources.
 
+**Managed UI5 fonts (build-dependent):**
+
+- **Automatic behavior:** Compatible managed builds localize supported UI5 font loading when the pinned UI5 font-definition module is included in the build. They emit same-origin font assets from the pinned installed SAP font dependency, preserving UI5's normal font-insertion lifecycle. Importing UI5 alone does not guarantee font emission.
+- **Authoring implications:** Automatic UI5 font localization requires no entry wrapper, manual font configuration, or binary copying. Preserve `./main.js`. This supplies fonts only, not locale, theme, or icon assets.
+- **Release/rebuild limits:** This applies only to new/rebuilt versions in environments where the support has been released and deployed. Existing published/frozen bundles need a draft copy/replacement and rebuild, followed by normal review/promotion.
+
 ## Managed Authoring Workflow
 
 Use only tools exposed in the current environment; capabilities mentioned in the shared guide may not be connected here. The report guide is already in your instructions: do not try to activate a `custom-reports` skill.
