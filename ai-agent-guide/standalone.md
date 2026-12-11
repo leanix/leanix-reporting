@@ -57,6 +57,51 @@ Use Playwright MCP to verify reports render without errors. This prevents AI-gen
 
 Playwright MCP and LeanIX MCP Server are **pre-configured** in created projects (`.vscode/mcp.json` for GitHub Copilot, `.mcp.json` for Claude Code). The creation tool selects a browser at install time — system Edge on Windows, system Chrome on Mac/Linux when installed, with Playwright's bundled Chromium as a fallback. Configuration files contain actual credentials and are automatically gitignored.
 
+### TypeScript Definitions
+
+Search the type definitions with file search/grep in `node_modules/@leanix/reporting/index.d.ts`. Do not read the whole file.
+
+---
+
+## Writing Data (Mutations)
+
+**Before writing mutations, ALWAYS verify the `Mutation` type to see available operations:**
+
+```typescript
+// STEP 1: Verify available mutations
+// Use LeanIX MCP tools to get GraphQL Schema Definition for "Mutation" type
+// This shows: createTag, upsertRelation, deleteRelation, updateFactSheet, etc.
+```
+
+**Common mutations:**
+
+- Relations: `upsertRelation`, `deleteRelation`
+- Fact Sheets: `createFactSheet`, `updateFactSheet`
+- Tags: `createTag`, `updateTag`
+
+```typescript
+const result = await lx.executeGraphQL(
+  `
+    mutation ($tagGroupId: ID) {
+      createTag(
+        name: "TestName",
+        tagGroupId: $tagGroupId
+      ) {
+        id
+      }
+    }
+  `,
+  `
+    {
+      "tagGroupId": "GUID-OF-TAG-GROUP"
+    }
+  `,
+);
+console.log(result.createTag.id);
+```
+
+**Only create code that is running mutations, if the user explicitly asked for it.**
+
 ---
 
 ## Installing Dependencies
