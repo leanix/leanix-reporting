@@ -30,8 +30,8 @@ You have platform tools to edit the report's files, build it, and look up the ty
 ### Workflow
 
 1. Give a short progress update describing the report you are about to create.
-2. For a new report, write `src/App.tsx` first. That first write creates the report; there is nothing to inspect before it.
-3. If the conversation already has an active report, read the relevant existing files before changing them.
+2. For a new report, create it with a title first. It starts from the starter files; read `src/App.tsx` and build on it.
+3. Read a file before you change it.
 4. Finish the requested edits, then follow *Preview & Verification*.
 
 ### User-Facing Progress and Results
