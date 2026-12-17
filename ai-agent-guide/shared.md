@@ -356,7 +356,7 @@ console.log(result.createTag.id);
 
 ### Pattern 3: REST via `executeParentOriginXHR` (Controlled Gateway)
 
-`lx.executeParentOriginXHR()` lets a report call LeanIX first-party REST services from inside the report iframe, bypassing the iframe's same-origin restriction. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), or Metrics.
+`lx.executeParentOriginXHR()` lets a report call LeanIX REST services through the LeanIX platform. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), or Metrics.
 
 **Use this ONLY when the task cannot be done with the reporting lib itself.** Facets (Pattern 1) and `lx.executeGraphQL()` (Pattern 2) are always preferred. Do NOT use `executeParentOriginXHR` for anything the reporting lib already covers: for example, never use it to fetch fact sheets, relations, or tags. Fetch those with facets or GraphQL.
 
@@ -365,7 +365,7 @@ console.log(result.createTag.id);
 **Usage notes:**
 
 - Pass a **relative** path (e.g. `/services/documents/v2/...`); it resolves against the current workspace host. Do not pass absolute URLs.
-- `GET` is permitted for any endpoint. `POST` and `PUT` are permitted only for a restricted subset of paths; unsupported paths return an error response.
+- `GET` is available for LeanIX services. `POST` and `PUT` are permitted only for a restricted subset of paths; unsupported paths return an error response.
 - **Paginate REST calls** — services use different pagination schemes (e.g. documents uses `limit`/`cursor`, todos uses `first`/`after`). Check the service's OpenAPI spec for its specific parameters and response shape. Never assume a single response contains all data — always loop until the response indicates no further pages.
 - **Avoid per-item requests** — do not call the API once per fact sheet (or per item in a list). Batch lookups or collect all IDs first and fetch in bulk. A single missing facet filter can return thousands of fact sheets and trigger thousands of individual requests, which will break the report.
 - The return type is typed as `Promise<any>`. In practice the resolved value varies: the TypeScript docs describe a `string | Blob`, but at runtime the value may be an object `{ body: string, headers, status, statusText }`. Always use a defensive helper to extract the body regardless of which shape is returned:

@@ -94,7 +94,22 @@ Package name may only contain lowercase letters (`a-z`), digits (`0-9`), dots (`
 In addition to the shared Security Principles:
 
 - The API token is stored in `lxr.json` and handled entirely by `vite-plugin-lxr`; never read, log, or transmit it
-- The dev server (`npm run dev`) sends the Content Security Policy `script-src 'self' 'unsafe-inline' 'unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'`. Scripts from other origins (CDNs, `import("https://...")`) are blocked. Install third-party code with npm (see *Installing Dependencies*). Uploaded reports will be served with the same policy in the future, so do not rely on CDN scripts even if they work after upload today.
+
+### Content Security Policy
+
+The dev server (`npm run dev`) enforces a Content Security Policy ahead of future hardening for uploaded reports. Even if something still works after upload today, do not rely on anything the dev server blocks.
+
+**Allowed:**
+
+- Bundled scripts and styles
+- Same-origin, `data:`, and `blob:` images
+- File downloads
+- HTTP(S) requests (still follow *Security Principles*)
+
+**Blocked:**
+
+- External assets from other origins (CDNs, `import("https://...")`, external images, styles, or fonts) — install third-party libraries with npm instead (see *Installing Dependencies*)
+- `eval`, frames, workers, `<object>`/`<embed>`, forms, `<base>`, and popups
 
 ---
 

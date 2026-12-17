@@ -23,6 +23,25 @@ You are working in an embedded environment. You create, edit, and compile the re
 
 **Troubleshooting:** A blocked call resolves with `success: false` and the message `"Operation not permitted in read-only mode"`, and the host shows a warning toastr. If the user reports this, it is the read-only guard working as intended — not a bug to fix. Correct the approach instead of retrying the write.
 
+## Content Security Policy
+
+Managed reports run under a strict browser Content Security Policy (CSP). Workspace data flows through the LeanIX platform (facets, `lx.executeGraphQL()`, and `lx.executeParentOriginXHR("GET", ...)`).
+
+**Allowed:**
+
+- Bundled report scripts and styles, including runtime-injected styles
+- Same-origin, `data:`, and `blob:` images
+- File downloads
+
+**Blocked:**
+
+- Direct network requests (`fetch`, XHR, WebSocket, `sendBeacon`)
+- External assets from other origins (CDNs, `import("https://...")`, external images, styles, or fonts)
+- Inline scripts, inline event handlers, and `eval`
+- Frames, workers, `<object>`/`<embed>`, forms, `<base>`, and popups (`window.open`, `target="_blank"`)
+
+Use only the pre-installed dependencies (see *Dependencies (fixed, pre-installed)*) and open links with `lx.openLink()` (see *Linking and Navigation*). Do not try to work around blocked resources. A `"Refused to ..."` error in the browser console means the policy is working as intended, not that there is a bug.
+
 ## Managed Authoring Workflow
 
 Use only tools exposed in the current environment; capabilities mentioned in the shared guide may not be connected here. The report guide is already in your instructions: do not try to activate a `custom-reports` skill.
@@ -67,8 +86,6 @@ Dependencies are **pre-installed and fixed**. Build only with what is available:
 
 If a requested visualization cannot be built with the available libraries, say so and ask the user how to proceed; do not attempt to pull in an external dependency.
 
-**Enforced by Content Security Policy:** Managed reports are served with `script-src 'self' 'unsafe-inline' 'unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'`. Scripts from any other origin (CDNs, `import("https://...")`) are blocked by the browser, so third-party code can only come from the dependencies above.
-
 ### Chart Integration
 
 <!-- TBD: chart.js as default, d3 as fallback, no other chart libraries -->
@@ -85,4 +102,4 @@ Do not assume a Playwright MCP server is configured. -->
 
 - On `build_failed`, inspect `buildLog`, correct the relevant files, and build again.
 - Continue through the requested work and verification while the available run budget permits. Stop for a genuine missing user decision or an actionable blocker, rather than ending with a promise to perform another tool call later.
-- A successful build confirms lint/type checks and bundling. It does not confirm reporting-host initialization, visual layout, or correct business results. Use a preview/browser tool only when one is available, and distinguish checks you performed from checks still needed.
+- A successful build confirms lint/type checks and bundling. It does not confirm reporting-host initialization, resource loading under the Content Security Policy, visual layout, or correct business results. Use a preview/browser tool only when one is available, and distinguish checks you performed from checks still needed.
