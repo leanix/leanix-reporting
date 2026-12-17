@@ -22,7 +22,7 @@ When using them, the import needs to be changed to: `import { lx, lxr } from '@l
 
 ## Workspace Discovery
 
-Each workspace has its own configuration, so fact sheet types, fields and values differ between workspaces. Before writing any code, use the LeanIX tools available to you to discover the connected workspace: its GraphQL schema (types such as `Query`, `Application`, `ITComponent`, `BaseFactSheet`) and its context (terminology, field metadata, tags).
+Each workspace has its own configuration, so fact sheet types, fields and values differ between workspaces. Before writing any code, use the LeanIX workspace discovery tools (the *discovery tools*) available to you to discover the connected workspace: its GraphQL schema (types such as `Query`, `Application`, `ITComponent`, `BaseFactSheet`) and its context (terminology, field metadata, tags).
 
 Use these tools only for discovery. Do not use them to modify data, or to fetch data and hardcode it in the report.
 
@@ -305,7 +305,7 @@ console.log(result.allFactSheets.edges[0].node.businessCriticality);
 console.log(result.allFactSheets.edges[0].node.lifecycle?.asString);
 ```
 
-Whether reports may write data (mutations) depends on the environment; the environment-specific instructions state whether it is allowed.
+Writing data is environment-specific: see *Writing Data (Mutations)* if present, otherwise the environment is read-only (see *Read-Only Environment*).
 
 ### Pattern 3: REST via `executeParentOriginXHR` (Controlled Gateway)
 
@@ -607,7 +607,7 @@ Custom reports run inside the LeanIX platform with access to workspace data and 
 
 ## Quality Checklist
 
-These quality criteria apply regardless of how the report is built or shipped. The environment-specific instructions add further checks.
+These quality criteria apply regardless of how the report is built or shipped. The environment-specific instructions add further checks (*Pre-Upload Checklist* or *Preview & Verification*).
 
 - **Schema verified** - Used the discovery tools to verify all fact sheet types and field names
 - **Empty states handled** - Code handles null/undefined/empty data gracefully

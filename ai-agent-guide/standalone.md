@@ -19,6 +19,8 @@ If you are not in a custom report project, instruct the user to initialize a cus
 3. **Test** - Run `npm run dev` to start a dev server with hot reload and test in browser
 4. **Repeat** - Iterate based on the input from the user
 
+When looking up type definitions (see *TypeScript Definitions*), search within the specific package under `node_modules/` (such as `node_modules/@leanix/reporting/index.d.ts`). Do not grep across all of `node_modules`.
+
 ### Testing Your Report
 
 Run `npm run dev` to get a **LeanIX-hosted development URL**. Copy the complete URL from the terminal output and open it in a browser for live testing with real workspace data.
@@ -57,13 +59,11 @@ Use Playwright MCP to verify reports render without errors. This prevents AI-gen
 
 Playwright MCP and LeanIX MCP Server are **pre-configured** in created projects (`.vscode/mcp.json` for GitHub Copilot, `.mcp.json` for Claude Code). The creation tool selects a browser at install time — system Edge on Windows, system Chrome on Mac/Linux when installed, with Playwright's bundled Chromium as a fallback. Configuration files contain actual credentials and are automatically gitignored.
 
-### TypeScript Definitions
-
-Search the type definitions with file search/grep in `node_modules/@leanix/reporting/index.d.ts`. Do not read the whole file.
-
 ---
 
 ## Writing Data (Mutations)
+
+Builds on *Pattern 2: GraphQL Queries (Advanced)*.
 
 **Before writing mutations, ALWAYS verify the `Mutation` type to see available operations:**
 
