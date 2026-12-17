@@ -87,9 +87,13 @@ When a user requests data that doesn't exist in the workspace:
 
 **Example:** User asks for "business criticality" but the field doesn't exist → Ask if they want to use "lifecycle" or "technicalSuitability" instead, or show what fields ARE available.
 
+### Computed Data: Check LeanIX Services First
+
+When the user asks for values that LeanIX may already compute, such as KPIs, metrics, or data quality results, first check whether a LeanIX service provides them, even when fact sheet fields could be used to compute something similar. These services are not visible in the GraphQL schema; find them as described in "Pattern 3: REST via `executeParentOriginXHR`". If a service provides relevant data, tell the user what you found and ask whether to use it or to compute the values from fact sheet data. If several services could serve the request (for example, Embedded Analytics, Metrics, and Workspace Adoption KPIs all provide KPIs), ask which one to use.
+
 ### Uncertain Business Logic
 
-When implementing calculations, classifications, scoring, or any logic NOT defined in the meta model:
+When implementing calculations, classifications, scoring, or any logic NOT defined in the meta model or provided by a LeanIX service (see "Computed Data: Check LeanIX Services First"):
 
 **YOU MUST ask the user to define:**
 
@@ -356,11 +360,15 @@ console.log(result.createTag.id);
 
 ### Pattern 3: REST via `executeParentOriginXHR` (Controlled Gateway)
 
-`lx.executeParentOriginXHR()` lets a report call LeanIX first-party REST services from inside the report iframe, bypassing the iframe's same-origin restriction. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), or Metrics.
+`lx.executeParentOriginXHR()` lets a report call LeanIX first-party REST services from inside the report iframe, bypassing the iframe's same-origin restriction. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), Embedded Analytics (KPIs), or Metrics.
 
 **Use this ONLY when the task cannot be done with the reporting lib itself.** Facets (Pattern 1) and `lx.executeGraphQL()` (Pattern 2) are always preferred. Do NOT use `executeParentOriginXHR` for anything the reporting lib already covers: for example, never use it to fetch fact sheets, relations, or tags. Fetch those with facets or GraphQL.
 
-**Discovering available services:** The LeanIX REST APIs are documented in the OpenAPI Explorer at https://app.leanix.net/openapi-explorer. An index of every service and its OpenAPI spec URL is served at https://app.leanix.net/openapi-explorer/services.json. Fetch that index to find the right service, then read its OpenAPI spec to learn the exact paths, parameters, and payloads. Some entries carry a short `description` where the service name alone is not self-explanatory (for example, Documents provides Architecture Decisions).
+**Exception:** when a first-party service already computes what the user asks for (for example, KPI values), use that service rather than recomputing the values from fact sheet data, unless the user chooses otherwise.
+
+**Discovering available services:** The LeanIX REST APIs are documented in the OpenAPI Explorer at https://app.leanix.net/openapi-explorer. An index of every service and its OpenAPI spec URL is served at https://app.leanix.net/openapi-explorer/services.json. Read that index with any tool available to you that can fetch URLs or OpenAPI specifications, find the right service, then read its OpenAPI spec to learn the exact paths, parameters, and payloads. Some entries carry a short `description` where the service name alone is not self-explanatory (for example, Documents provides Architecture Decisions).
+
+**Read the descriptions, not just the paths and schemas.** A service's API description and each operation's description explain behaviour the schema cannot show. For example, some endpoints are asynchronous: they return a job to poll instead of the result. Follow what the descriptions say about the call flow, URLs, and when to stop polling.
 
 **Usage notes:**
 
