@@ -19,6 +19,8 @@ If you are not in a custom report project, instruct the user to initialize a cus
 3. **Test** - Run `npm run dev` to start a dev server with hot reload and test in browser
 4. **Repeat** - Iterate based on the input from the user
 
+When looking up type definitions (see *TypeScript Definitions*), search within the specific package under `node_modules/` (such as `node_modules/@leanix/reporting/index.d.ts`). Do not grep across all of `node_modules`.
+
 ### Testing Your Report
 
 Run `npm run dev` to get a **LeanIX-hosted development URL**. Copy the complete URL from the terminal output and open it in a browser for live testing with real workspace data.
@@ -59,6 +61,49 @@ Playwright MCP and LeanIX MCP Server are **pre-configured** in created projects 
 
 ---
 
+## Writing Data (Mutations)
+
+Builds on *Pattern 2: GraphQL Queries (Advanced)*.
+
+**Before writing mutations, ALWAYS verify the `Mutation` type to see available operations:**
+
+```typescript
+// STEP 1: Verify available mutations
+// Use LeanIX MCP tools to get GraphQL Schema Definition for "Mutation" type
+// This shows: createTag, upsertRelation, deleteRelation, updateFactSheet, etc.
+```
+
+**Common mutations:**
+
+- Relations: `upsertRelation`, `deleteRelation`
+- Fact Sheets: `createFactSheet`, `updateFactSheet`
+- Tags: `createTag`, `updateTag`
+
+```typescript
+const result = await lx.executeGraphQL(
+  `
+    mutation ($tagGroupId: ID) {
+      createTag(
+        name: "TestName",
+        tagGroupId: $tagGroupId
+      ) {
+        id
+      }
+    }
+  `,
+  `
+    {
+      "tagGroupId": "GUID-OF-TAG-GROUP"
+    }
+  `,
+);
+console.log(result.createTag.id);
+```
+
+**Only create code that is running mutations, if the user explicitly asked for it.**
+
+---
+
 ## Installing Dependencies
 
 Install dependencies on demand with `npm install` as the report needs them.
@@ -91,7 +136,7 @@ Package name may only contain lowercase letters (`a-z`), digits (`0-9`), dots (`
 
 ## Security — CLI specifics
 
-In addition to the shared Security Principles:
+In addition to the *Security Principles*:
 
 - Do **not** read or log the contents of `lxr.json` — the API token in that file is managed exclusively by `vite-plugin-lxr`
 - The API token is stored in `lxr.json` and handled entirely by `vite-plugin-lxr`; never read, log, or transmit it
@@ -117,7 +162,7 @@ Once your report is ready, upload it to your LeanIX workspace:
 
 ## Pre-Upload Checklist
 
-Before uploading your report, in addition to the shared Quality Checklist:
+Before uploading your report, in addition to the *Quality Checklist*:
 
 - **Rendering verified** - Playwright MCP verification passed (no console errors or blank screens)
 - **Linting passes** - `npm run lint` succeeds
