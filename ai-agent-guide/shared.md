@@ -1,7 +1,3 @@
-# LeanIX Custom Reports — AI Agent Development Guide
-
----
-
 ## LeanIX Reporting Package
 
 The `@leanix/reporting` npm package is the runtime framework that lets reports interact with the LeanIX workspace.
@@ -17,32 +13,27 @@ import { lx } from "@leanix/reporting";
 - `lx` is an instance of `lxr.LxCustomReportLib` that provides the runtime API
 
 Initialization happens with `await lx.init()`. Configuration is done using `lx.ready(config)`.
-Use the LeanIX MCP Tools to get information about the usage.
+Look up exact signatures in the TypeScript definitions (see *TypeScript Definitions*).
 
 In `lxr` there are also some utility functions (`lxr.cloneDeep`, `lxr.difference`, etc.).
 When using them, the import needs to be changed to: `import { lx, lxr } from '@leanix/reporting'`
 
 ---
 
-## LeanIX MCP Tools
+## Workspace Discovery
 
-Before writing any code, use MCP tools to discover the schema of the connected workspace.
+Each workspace has its own configuration, so fact sheet types, fields and values differ between workspaces. Before writing any code, use the LeanIX workspace discovery tools (the *discovery tools*) available to you to discover the connected workspace: its GraphQL schema (types such as `Query`, `Application`, `ITComponent`, `BaseFactSheet`) and its context (terminology, field metadata, tags).
 
-You have access to **LeanIX MCP Server tools** that provide:
+Use these tools only for discovery. Do not use them to modify data, or to fetch data and hardcode it in the report.
 
-- **GraphQL type definitions** - Request Schema in SDL for types like `Query`, `Mutation`, `Application`, `ITComponent`, `BaseFactSheet`
-
-There may be more LeanIX MCP tools available.
-Do not use other LeanIX MCP tools to modify data or to fetch data and hardcoding it in the report
-
-The LeanIX MCP Server is always connected to a specific workspace via an API token. Since each workspace can have different configurations, the GraphQL schema definitions may vary between workspaces.
+If discovery is unavailable, tell the user the schema could not be verified. Do not claim it was verified and do not guess field names.
 
 ### TypeScript Definitions
 
 When you need **autocomplete functions, TypeScript definitions, or detailed type information** for the `@leanix/reporting` package (including `lx`, `lxr` types, or any reporting-lib specific definitions):
 
 1. **Do NOT load the entire file** - The complete TypeScript definitions file is very large
-2. **Search on-demand** - Use file search/grep to find specific types, interfaces, or functions in `node_modules/@leanix/reporting/index.d.ts`
+2. **Search on-demand** - Search `@leanix/reporting/index.d.ts` for specific types, interfaces, or functions with the tools available in your environment
 3. **Be specific** - Search for exact type names, function names, or interface names you need (e.g., "ReportConfiguration", "LxCustomReportLib", "executeGraphQL")
 
 **Example searches:**
@@ -54,8 +45,8 @@ When you need **autocomplete functions, TypeScript definitions, or detailed type
 ### Discovery Process
 
 1. **Identify what you need** - Methods from `LxCustomReportLib`? GraphQL Query operations? Fact sheet fields? Relations?
-2. **Request GraphQL SDL** - Use LeanIX MCP tools to get GraphQL Schema Definition Language for workspace-specific types
-3. **Search TypeScript definitions on-demand** - Use file search in `node_modules/@leanix/reporting/index.d.ts` for specific types, interfaces, or method signatures you need
+2. **Request GraphQL SDL** - Use the discovery tools to get the GraphQL schema for workspace-specific types
+3. **Search TypeScript definitions on-demand** - Search `@leanix/reporting/index.d.ts` for the specific types, interfaces, or method signatures you need
 4. **Write code** - Use the information received, not assumptions
 
 ---
@@ -64,7 +55,7 @@ When you need **autocomplete functions, TypeScript definitions, or detailed type
 
 1. **NEVER hardcode data** - Always fetch dynamically via LeanIX APIs
 2. **NEVER hardcode expected values in charts** - Derive all values dynamically from the dataset (e.g., lifecycle phases, statuses)
-3. **ALWAYS verify the schema and typings first** - Use LeanIX MCP tools before writing code
+3. **ALWAYS verify the schema and typings first** - Use the discovery tools before writing code
 4. **PREFER facet-based data loading** - Provides automatic UI, pagination, and permissions
 5. **HANDLE null values** - Use optional chaining (`?.`) as fields may be null
 
@@ -80,7 +71,7 @@ When a user requests data that doesn't exist in the workspace:
 
 **YOU MUST:**
 
-- Stop immediately and verify the schema using LeanIX MCP tools
+- Stop immediately and verify the schema using the discovery tools
 - Inform the user about the missing data
 - Ask which alternative field or approach to use
 - Suggest available alternatives based on the actual schema
@@ -211,7 +202,7 @@ The optional field `fixedFactSheetType` specifies that only fact sheets of one t
 
 If `fixedFactSheetType` is not defined, all returned Fact Sheets default to the `BaseFactSheet` type. `BaseFactSheet` serves as the root interface that every Fact Sheet type implements.
 
-`attributes` defines which fields of the fact sheet should be returned. They refer to fields on the underlying GraphQL object type. Think of them as the field selections you would place inside a GraphQL selection set. **Always use the LeanIX MCP tools to retrieve the GraphQL schema definition for the Fact Sheet type you are working with, or for `BaseFactSheet` if no specific type is set. This ensures you can verify the correct field names, field types, and the nested structure.**
+`attributes` defines which fields of the fact sheet should be returned. They refer to fields on the underlying GraphQL object type. Think of them as the field selections you would place inside a GraphQL selection set. **Always use the discovery tools to retrieve the GraphQL schema definition for the Fact Sheet type you are working with, or for `BaseFactSheet` if no specific type is set. This ensures you can verify the correct field names, field types, and the nested structure.**
 
 **For scalar fields** (like `businessCriticality`, `functionalSuitability`), specify the field name directly.
 
@@ -275,11 +266,10 @@ bootstrap();
 
 - Facets cannot express your filtering requirements
 - You need data for subsequent processing (not just display)
-- You need to **write data** (perform mutations)
 
-**Always use the LeanIX MCP tools to discover the schema before writing a query**
+**Always use the discovery tools to check the schema before writing a query**
 
-**Verify each nested field's structure** - Don't assume nested fields follow the same pattern as their parent. Each level may use different structures (edges/node connections vs direct arrays). Use the LeanIX MCP Server to verify the GraphQL structure at each level:
+**Verify each nested field's structure** - Don't assume nested fields follow the same pattern as their parent. Each level may use different structures (edges/node connections vs direct arrays). Use the discovery tools to verify the GraphQL structure at each level:
 
 For example, while `subscriptions` uses edges/node, its nested `roles` field is a direct array:
 
@@ -319,48 +309,11 @@ console.log(result.allFactSheets.edges[0].node.businessCriticality);
 console.log(result.allFactSheets.edges[0].node.lifecycle?.asString);
 ```
 
-Example of writing data:
-
-**Before writing mutations, ALWAYS verify the `Mutation` type to see available operations:**
-
-```typescript
-// STEP 1: Verify available mutations
-// Use LeanIX MCP tools to get GraphQL Schema Definition for "Mutation" type
-// This shows: createTag, upsertRelation, deleteRelation, updateFactSheet, etc.
-```
-
-**Common mutations:**
-
-- Relations: `upsertRelation`, `deleteRelation`
-- Fact Sheets: `createFactSheet`, `updateFactSheet`
-- Tags: `createTag`, `updateTag`
-
-```typescript
-const result = await lx.executeGraphQL(
-  `
-    mutation ($tagGroupId: ID) {
-      createTag(
-        name: "TestName",
-        tagGroupId: $tagGroupId
-      ) {
-        id
-      }
-    }
-  `,
-  `
-    {
-      "tagGroupId": "GUID-OF-TAG-GROUP"
-    }
-  `,
-);
-console.log(result.createTag.id);
-```
-
-**Only create code that is running mutations, if the user explicitly asked for it.**
+Writing data is environment-specific: see *Writing Data (Mutations)* if present, otherwise the environment is read-only (see *Read-Only Environment*).
 
 ### Pattern 3: REST via `executeParentOriginXHR` (Controlled Gateway)
 
-`lx.executeParentOriginXHR()` lets a report call LeanIX first-party REST services from inside the report iframe, bypassing the iframe's same-origin restriction. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), Embedded Analytics (KPIs), or Metrics.
+`lx.executeParentOriginXHR()` lets a report call LeanIX first-party REST services from inside the report iframe, bypassing the iframe's same-origin restriction. It reaches services the reporting lib does not surface, such as Documents (Architecture Decisions), To-Do (Todos), Embedded Analytics (KPIs), or Metrics...
 
 **Use this ONLY when the task cannot be done with the reporting lib itself.** Facets (Pattern 1) and `lx.executeGraphQL()` (Pattern 2) are always preferred. Do NOT use `executeParentOriginXHR` for anything the reporting lib already covers: for example, never use it to fetch fact sheets, relations, or tags. Fetch those with facets or GraphQL.
 
@@ -372,8 +325,8 @@ console.log(result.createTag.id);
 
 **Usage notes:**
 
-- Pass a **relative** path (e.g. `/services/documents/v2/...`); it resolves against the current workspace host. Do not pass absolute URLs.
-- `GET` is permitted for any endpoint. `POST` and `PUT` are permitted only for a restricted subset of paths; unsupported paths return an error response.
+- Pass a **relative** path (e.g. `/services/documents/v2/...`); it resolves against the current workspace host. Do not pass absolute URLs (requests to other hosts are rejected).
+- `GET` is available for LeanIX services. `POST` and `PUT` are permitted only for a restricted subset of paths; unsupported paths return an error response.
 - **Paginate REST calls** — services use different pagination schemes (e.g. documents uses `limit`/`cursor`, todos uses `first`/`after`). Check the service's OpenAPI spec for its specific parameters and response shape. Never assume a single response contains all data — always loop until the response indicates no further pages.
 - **Avoid per-item requests** — do not call the API once per fact sheet (or per item in a list). Batch lookups or collect all IDs first and fetch in bulk. A single missing facet filter can return thousands of fact sheets and trigger thousands of individual requests, which will break the report.
 - The return type is typed as `Promise<any>`. In practice the resolved value varies: the TypeScript docs describe a `string | Blob`, but at runtime the value may be an object `{ body: string, headers, status, statusText }`. Always use a defensive helper to extract the body regardless of which shape is returned:
@@ -463,7 +416,7 @@ lx.ready({
 ```
 
 There are many more UI components in `lxr.LxCustomReportLib`.
-To explore all available methods and properties, search for `LxCustomReportLib` in `node_modules/@leanix/reporting/index.d.ts`.
+To explore all available methods and properties, search for `LxCustomReportLib` in `@leanix/reporting/index.d.ts`.
 
 ### Interactive UI Components (@ui5/webcomponents-react)
 
@@ -473,7 +426,7 @@ To explore all available methods and properties, search for `LxCustomReportLib` 
 
 **Never use plain HTML elements** (`<button>`, `<table>`, etc.) for interactive components. Always import and use the corresponding UI5 component.
 
-**Verify component availability before importing** - Not every UI5 component is re-exported by `@ui5/webcomponents-react`. Before using a component, confirm it exists in `node_modules/@ui5/webcomponents-react/dist/index.d.ts`. If a component you need (e.g. a badge or chip) is not available, use a styled `<span>` or `<div>` for non-interactive display elements rather than failing with a bad import.
+**Verify component availability before importing** - Not every UI5 component is re-exported by `@ui5/webcomponents-react`. Before using a component, confirm it exists in the `@ui5/webcomponents-react` type definitions (`dist/index.d.ts`). If a component you need (e.g. a badge or chip) is not available, use a styled `<span>` or `<div>` for non-interactive display elements rather than failing with a bad import.
 
 **Avoid vague asset imports**, they are unnecessary. Use specific imports only when needed (e.g., icons)
 
@@ -628,15 +581,16 @@ Translation methods automatically respect the user's current language setting. W
 
 Custom reports run inside the LeanIX platform with access to workspace data and user context. Follow these principles to keep the generated code safe for LeanIX customers.
 
-### No External Network Requests
+### External Assets & Network Requests
 
-**NEVER call URLs outside of the LeanIX platform:**
+**NEVER load external assets:**
 
-- Do **not** fetch data from third-party APIs, CDNs, or arbitrary endpoints
-- Do **not** load scripts, styles, or assets from external URLs (e.g., `<script src="https://...">`, `fetch("https://...")`)
-- **All data must come from** `lx.executeGraphQL()` or the facets API; all assets must be bundled locally or come from `@leanix/reporting` / UI5
+- Do **not** load scripts, styles, images, or fonts from external URLs or CDNs (e.g., `<script src="https://...">`, `import("https://...")`)
+- **All assets must be bundled locally** or come from `@leanix/reporting` / UI5
 
-**Exception for LeanIX first-party services:** `lx.executeParentOriginXHR()` is allowed for calling LeanIX REST services on relative `/services/...` paths, because the request goes through the platform host rather than a third party. This is a controlled gateway for data the reporting lib does not expose (see "Pattern 3: REST via `executeParentOriginXHR`"). It does not relax the rule against third-party or external URLs.
+**Data & network requests:**
+
+- **Workspace data must come from** `lx.executeGraphQL()`, the facets API, or `lx.executeParentOriginXHR()` on relative `/services/...` paths (the controlled gateway for LeanIX REST services the reporting lib does not expose; see "Pattern 3: REST via `executeParentOriginXHR`")
 
 ### No Dynamic Code Execution & Safe DOM Rendering
 
@@ -662,9 +616,9 @@ Custom reports run inside the LeanIX platform with access to workspace data and 
 
 ## Quality Checklist
 
-These quality criteria apply regardless of how the report is built or shipped. Your operational guide adds solution-specific checks (rendering verification, linting, upload).
+These quality criteria apply regardless of how the report is built or shipped. The environment-specific instructions add further checks (*Pre-Upload Checklist* or *Preview & Verification*).
 
-- **Schema verified** - Used LeanIX MCP tools to verify all fact sheet types and field names
+- **Schema verified** - Used the discovery tools to verify all fact sheet types and field names
 - **Empty states handled** - Code handles null/undefined/empty data gracefully
 - **No hardcoded values** - All chart data, lifecycle phases, and field values derived dynamically
 - **No assumptions** - Asked user for clarification on any uncertain business logic, classifications, or calculations
