@@ -80,7 +80,7 @@ When a user requests data that doesn't exist in the workspace:
 
 ### Computed Data: Check LeanIX Services First
 
-When the user asks for values that LeanIX may already compute, such as KPIs, metrics, or data quality results, first check whether a LeanIX service provides them, even when fact sheet fields could be used to compute something similar. These services are not visible in the GraphQL schema; find them as described in "Pattern 3: REST via `executeParentOriginXHR`". If a service provides relevant data, tell the user what you found and ask whether to use it or to compute the values from fact sheet data. If several services could serve the request (for example, Embedded Analytics, Metrics, and Workspace Adoption KPIs all provide KPIs), ask which one to use.
+When the user asks for values that LeanIX may already compute, such as KPIs, metrics, or data quality results, first check whether a LeanIX service provides them, even when fact sheet fields could be used to compute something similar. These services are not visible in the GraphQL schema; find them as described in "Pattern 3: REST via `executeParentOriginXHR`". If a service provides relevant data, tell the user what you found and ask whether to use it or to compute the values from fact sheet data. If several services could serve the request (for example, Embedded Analytics, Metrics, and Workspace Adoption KPIs all provide KPIs), pick the one whose description fits best and tell the user which one you chose. Ask only if the descriptions do not settle it, and then ask about what the user wants to see, not about API names.
 
 ### Uncertain Business Logic
 
