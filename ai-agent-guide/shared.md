@@ -319,9 +319,7 @@ Writing data is environment-specific: see *Writing Data (Mutations)* if present,
 
 **Exception:** when a first-party service already computes what the user asks for (for example, KPI values), use that service rather than recomputing the values from fact sheet data, unless the user chooses otherwise.
 
-**Discovering available services:** The LeanIX REST APIs are documented in the OpenAPI Explorer at https://app.leanix.net/openapi-explorer. An index of every service and its OpenAPI spec URL is served at https://app.leanix.net/openapi-explorer/services.json. Read that index with any tool available to you that can fetch URLs or OpenAPI specifications, find the right service, then read its OpenAPI spec to learn the exact paths, parameters, and payloads. Some entries carry a short `description` where the service name alone is not self-explanatory (for example, Documents provides Architecture Decisions).
-
-**Read the descriptions, not just the paths and schemas.** A service's API description and each operation's description explain behaviour the schema cannot show. For example, some endpoints are asynchronous: they return a job to poll instead of the result. Follow what the descriptions say about the call flow, URLs, and when to stop polling.
+**Discovering available services:** The LeanIX REST APIs are documented in the OpenAPI Explorer at https://app.leanix.net/openapi-explorer. An index of every service and its OpenAPI spec URL is served at https://app.leanix.net/openapi-explorer/services.json. Read that index with any tool available to you that can fetch URLs or OpenAPI specifications, and find the right service. Some entries carry a short `description` where the service name alone is not self-explanatory (for example, Documents provides Architecture Decisions). Then read its OpenAPI spec to learn the exact paths, parameters, and payloads, including the service and operation descriptions: they explain behaviour the schema cannot show. For example, some endpoints are asynchronous and return a job to poll instead of the result, so follow what the descriptions say about the call flow, URLs, and when to stop polling.
 
 **Usage notes:**
 
