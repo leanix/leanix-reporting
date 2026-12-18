@@ -37,10 +37,10 @@ Managed reports run under a strict browser Content Security Policy (CSP). Worksp
 
 - Direct network requests (`fetch`, XHR, WebSocket, `sendBeacon`)
 - External assets from other origins (CDNs, `import("https://...")`, external images, styles, or fonts)
-- Inline scripts, inline event handlers, and `eval`
-- Frames, workers, `<object>`/`<embed>`, forms, `<base>`, and popups (`window.open`, `target="_blank"`)
+- Inline scripts, inline HTML event handlers (such as `onclick="..."`), and `eval`
+- Frames, workers, `<object>`/`<embed>`, form submissions, `<base>`, and popups (`window.open`, `target="_blank"`)
 
-Use only the pre-installed dependencies (see *Dependencies (fixed, pre-installed)*) and open links with `lx.openLink()` (see *Linking and Navigation*). Do not try to work around blocked resources. A `"Refused to ..."` error in the browser console means the policy is working as intended, not that there is a bug.
+Use only the pre-installed dependencies (see *Dependencies (fixed, pre-installed)*) and open links with `lx.openLink()` (see *Linking and Navigation*). Do not try to work around blocked resources (for example via `executeParentOriginXHR()` or page navigation); if a request requires a blocked capability, tell the user plainly. A `"Refused to ..."` error in the browser console means the policy is working as intended, not that there is a bug.
 
 ## Managed Authoring Workflow
 

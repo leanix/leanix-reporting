@@ -101,15 +101,17 @@ The dev server (`npm run dev`) enforces a Content Security Policy ahead of futur
 
 **Allowed:**
 
-- Bundled scripts and styles
+- Bundled scripts and styles, including runtime-injected styles
 - Same-origin, `data:`, and `blob:` images
 - File downloads
-- HTTP(S) requests (still follow *Security Principles*)
+- HTTP(S) and WebSocket requests
 
 **Blocked:**
 
 - External assets from other origins (CDNs, `import("https://...")`, external images, styles, or fonts) — install third-party libraries with npm instead (see *Installing Dependencies*)
-- `eval`, frames, workers, `<object>`/`<embed>`, forms, `<base>`, and popups
+- `eval`, frames, workers, `<object>`/`<embed>`, form submissions, `<base>`, and popups
+
+The dev server does not block inline scripts (needed for React Fast Refresh), but do not write inline `<script>` tags or inline HTML event handlers (such as `onclick="..."`), as future server hardening will block them.
 
 ---
 

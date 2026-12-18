@@ -364,7 +364,7 @@ console.log(result.createTag.id);
 
 **Usage notes:**
 
-- Pass a **relative** path (e.g. `/services/documents/v2/...`); it resolves against the current workspace host. Do not pass absolute URLs.
+- Pass a **relative** path (e.g. `/services/documents/v2/...`); it resolves against the current workspace host. Do not pass absolute URLs (requests to other hosts are rejected).
 - `GET` is available for LeanIX services. `POST` and `PUT` are permitted only for a restricted subset of paths; unsupported paths return an error response.
 - **Paginate REST calls** — services use different pagination schemes (e.g. documents uses `limit`/`cursor`, todos uses `first`/`after`). Check the service's OpenAPI spec for its specific parameters and response shape. Never assume a single response contains all data — always loop until the response indicates no further pages.
 - **Avoid per-item requests** — do not call the API once per fact sheet (or per item in a list). Batch lookups or collect all IDs first and fetch in bulk. A single missing facet filter can return thousands of fact sheets and trigger thousands of individual requests, which will break the report.
@@ -620,15 +620,16 @@ Translation methods automatically respect the user's current language setting. W
 
 Custom reports run inside the LeanIX platform with access to workspace data and user context. Follow these principles to keep the generated code safe for LeanIX customers.
 
-### No External Network Requests
+### External Assets & Network Requests
 
-**NEVER call URLs outside of the LeanIX platform:**
+**NEVER load external assets:**
 
-- Do **not** fetch data from third-party APIs, CDNs, or arbitrary endpoints
-- Do **not** load scripts, styles, or assets from external URLs (e.g., `<script src="https://...">`, `fetch("https://...")`)
-- **All data must come from** `lx.executeGraphQL()` or the facets API; all assets must be bundled locally or come from `@leanix/reporting` / UI5
+- Do **not** load scripts, styles, images, or fonts from external URLs or CDNs (e.g., `<script src="https://...">`, `import("https://...")`)
+- **All assets must be bundled locally** or come from `@leanix/reporting` / UI5
 
-**Exception for LeanIX first-party services:** `lx.executeParentOriginXHR()` is allowed for calling LeanIX REST services on relative `/services/...` paths, because the request goes through the platform host rather than a third party. This is a controlled gateway for data the reporting lib does not expose (see "Pattern 3: REST via `executeParentOriginXHR`"). It does not relax the rule against third-party or external URLs.
+**Data & network requests:**
+
+- **Workspace data must come from** `lx.executeGraphQL()`, the facets API, or `lx.executeParentOriginXHR()` on relative `/services/...` paths (the controlled gateway for LeanIX REST services the reporting lib does not expose; see "Pattern 3: REST via `executeParentOriginXHR`")
 
 ### No Dynamic Code Execution & Safe DOM Rendering
 
