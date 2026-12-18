@@ -138,8 +138,25 @@ Package name may only contain lowercase letters (`a-z`), digits (`0-9`), dots (`
 
 In addition to the *Security Principles*:
 
-- Do **not** read or log the contents of `lxr.json` — the API token in that file is managed exclusively by `vite-plugin-lxr`
 - The API token is stored in `lxr.json` and handled entirely by `vite-plugin-lxr`; never read, log, or transmit it
+
+### Content Security Policy
+
+The dev server (`npm run dev`) enforces a Content Security Policy ahead of future hardening for uploaded reports. Even if something still works after upload today, do not rely on anything the dev server blocks.
+
+**Allowed:**
+
+- Bundled scripts and styles, including runtime-injected styles
+- Same-origin, `data:`, and `blob:` images
+- File downloads
+- HTTP(S) and WebSocket requests
+
+**Blocked:**
+
+- External assets from other origins (CDNs, `import("https://...")`, external images, styles, or fonts) — install third-party libraries with npm instead (see *Installing Dependencies*)
+- `eval`, frames, workers, `<object>`/`<embed>`, form submissions, `<base>`, and popups
+
+The dev server does not block inline scripts (needed for React Fast Refresh), but do not write inline `<script>` tags or inline HTML event handlers (such as `onclick="..."`), as future server hardening will block them.
 
 ---
 
